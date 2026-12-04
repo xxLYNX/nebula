@@ -64,6 +64,10 @@
     nix-direnv.enable = true;
   };
 
+  # Local website preview (personal-webpage: make preview start) uses Docker Compose.
+  virtualisation.docker.enable = true;
+  users.users.voyager.extraGroups = [ "docker" ];
+
   services.syncthing = {
     enable = true;
 
