@@ -1,10 +1,17 @@
-{ client, inputs, pkgs, lib, ... }:
+{
+  client,
+  inputs,
+  pkgs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./hardware-configuration.nix
   ];
 
   environment.systemPackages = with pkgs; [
+    cf # cloudflare-cli
     nautilus
     tailscale
     asusctl
