@@ -2,32 +2,35 @@
 
 ## TL;DR - Fix Low FPS Now
 
-Your CPU is probably stuck at base clock. Check it:
+With gaming enabled, **auto-cpufreq** scales the CPU from load (no per-game launch options required).
+
+Check scaling while a game is running:
 ```bash
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+grep 'cpu MHz' /proc/cpuinfo | head
+systemctl status auto-cpufreq
 ```
 
-If it says `powersave`, you need this in your config:
+If the CPU stays at base clock under load:
 ```nix
-services.gaming.cpuGovernor = "performance";
+services.gaming = {
+  enable = true;
+  enableAutoCpufreq = true; # default
+};
 ```
 
-Then rebuild:
-```bash
-sudo nixos-rebuild switch
-```
+Then rebuild: `sudo nixos-rebuild switch`
 
 ## Performance Checklist
 
 ### ✅ Essential (Do These First)
 
-- [ ] **CPU Governor = Performance**
+- [ ] **auto-cpufreq enabled** (default when `services.gaming.enable`)
   ```nix
-  services.gaming.cpuGovernor = "performance";
+  services.gaming.enableAutoCpufreq = true;
   ```
-  - Prevents CPU from sitting at base clock (800MHz → 4000MHz+)
-  - Single biggest performance impact
-  - Check: `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor`
+  - Load-based governor scaling (historical pluto-config behavior)
+  - Conflicts with `services.power-profiles-daemon` — gaming disables the latter
 
 - [ ] **32-bit Libraries Enabled** (if playing Windows games)
   ```nix
@@ -36,12 +39,11 @@ sudo nixos-rebuild switch
   - Required for most Steam/Proton games
   - Check: `steam` launches without library errors
 
-- [ ] **GameMode Enabled**
+- [ ] **GameMode** (optional extra renice / boost via `gamemoderun`)
   ```nix
   services.gaming.enableGameMode = true;  # default: true
   ```
-  - Auto-boosts performance when games launch
-  - Add to Steam launch options: `gamemoderun %command%`
+  - Primary scaling is auto-cpufreq; GameMode is optional per title
   - Check while gaming: `gamemoded -s`
 
 ### 🔧 Recommended

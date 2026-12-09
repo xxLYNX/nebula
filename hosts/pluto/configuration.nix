@@ -44,7 +44,6 @@
     brightnessctl
   ];
 
-  services.power-profiles-daemon.enable = true;
   services.tailscale = {
     enable = true;
   };
@@ -104,14 +103,10 @@
   # Use latest stable kernel for security updates and performance improvements
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Gaming support: Steam + Intel Iris Xe graphics + Proton + 32-bit multilib
-  # Intel P-State active mode (default): uses HWP for efficient power management
-  # In active mode, "powersave" governor ≈ schedutil (smart scaling)
-  # GameMode will automatically boost to "performance" when games launch
-  # services.gaming.enable comes from inventory os.modules (flake.nix)
+  # Gaming: Steam + graphics + auto-cpufreq load scaling (services.gaming.enable from inventory)
   services.gaming = {
     enable32bit = true;
-    cpuGovernor = "powersave"; # In intel_pstate active mode, powersave = smart scaling
+    enableAutoCpufreq = true;
   };
 
   programs.dconf.enable = true;

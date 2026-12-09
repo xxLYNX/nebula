@@ -34,7 +34,7 @@
           cfg = config.services.gaming or { };
         in
         {
-          imports = importDir ./system;
+          imports = (importDir ./system) ++ (importDir ./games);
 
           options.services.gaming = {
             enable = lib.mkOption {
@@ -47,31 +47,31 @@
               default = true;
               description = "Enable 32-bit library support for Steam games.";
             };
+            enableAutoCpufreq = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = ''
+                Use auto-cpufreq to scale the CPU governor from system load (no per-game launch options required).
+                Conflicts with power-profiles-daemon; the gaming module does not enable both.
+              '';
+            };
             cpuGovernor = lib.mkOption {
               type = lib.types.str;
               default = "powersave";
               description = ''
-                CPU frequency governor for system-wide use.
-                When GameMode is enabled, it will automatically boost to "performance" during gaming.
+                Static CPU governor when enableAutoCpufreq is false.
+                Also used as GameMode defaultgov when GameMode is enabled.
 
-                For Intel P-State active mode (default on modern Intel CPUs):
-                - "powersave" = intelligent scaling (recommended) - similar to schedutil but hardware-managed
-                - "performance" = always max frequency
-
-                For Intel P-State passive mode or other drivers:
-                - "schedutil" = intelligent scaling
-                - "performance" = always max frequency
-                - "powersave" = low frequency bias
-
-                Default "powersave" works best with intel_pstate active mode (HWP).
+                When enableAutoCpufreq is true (default), the auto-cpufreq daemon adjusts governors
+                from load; you normally do not need to set this on the host.
               '';
             };
             enableGameMode = lib.mkOption {
               type = lib.types.bool;
               default = true;
               description = ''
-                Enable Feral GameMode for automatic performance optimizations when games launch.
-                Temporarily boosts CPU governor and applies GPU optimizations during gameplay.
+                Enable Feral GameMode: renice and optional extra boost for processes started with gamemoderun.
+                CPU scaling is primarily handled by auto-cpufreq when enableAutoCpufreq is true.
               '';
             };
             enablePerformanceKernelParams = lib.mkOption {

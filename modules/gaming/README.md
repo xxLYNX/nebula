@@ -5,13 +5,14 @@ Gaming support for NixOS workstations with performance optimizations. Provides S
 ## What It Provides
 
 - **Steam** – the client and games platform
+- **Prism Launcher** – Minecraft (optional `services.gaming.minecraft.enable`, default on)
 - **Proton** – compatibility layer for running non-native (Windows) games via Wine
 - **Intel Media Driver** – hardware video acceleration for Intel integrated graphics (Iris Xe, etc.)
 - **Vulkan** – modern graphics API support
 - **32-bit Multilib Libraries** – required by most Steam games (configurable)
 - **Controller Support** – udev rules for input devices (Xbox, PlayStation, etc.)
-- **CPU Frequency Scaling** – prevents CPU from sitting at base clock during gaming (configurable governor)
-- **GameMode** – automatic performance optimizations when games launch (Feral Interactive)
+- **auto-cpufreq** – load-based CPU governor scaling without per-game launch options
+- **GameMode** – optional renice/extra boost when using `gamemoderun` (Feral Interactive)
 - **CPU Microcode Updates** – improves performance, stability, and security
 - **Performance Kernel Parameters** – optional low-latency tuning for better frame timing
 
@@ -36,13 +37,13 @@ In `hosts/<hostname>/configuration.nix`:
 services.gaming = {
   enable = true;
   enable32bit = true;  # Optional (default: true) - required for most games
-  cpuGovernor = "schedutil";  # Optional (default: "schedutil") - smart scaling + GameMode auto-boost
-  enableGameMode = true;  # Optional (default: true) - auto-optimize when games launch
+  enableAutoCpufreq = true;  # Optional (default: true) - load-based CPU scaling
+  enableGameMode = true;  # Optional (default: true) - optional gamemoderun extras
   enablePerformanceKernelParams = false;  # Optional (default: false) - low-latency kernel tuning
 };
 ```
 
-**Important**: Add `gamemoderun %command%` to Steam game launch options for automatic performance boost!
+CPU scaling is handled by **auto-cpufreq** when gaming is enabled. `gamemoderun %command%` is optional for extra GameMode tweaks.
 
 ## Performance Modes
 
@@ -226,13 +227,16 @@ services.xserver.videoDrivers = [ "amdgpu" ];
 
 ```
 modules/gaming/
-├── flake.nix              # Module definition and options
+├── flake.nix              # Module definition and shared options
 ├── README.md              # This file
 ├── PERFORMANCE.md         # Quick reference for performance tuning
-└── system/                # System-level NixOS configuration
-    ├── graphics.nix       # Intel media driver, Vulkan, 32-bit multilib
-    ├── steam.nix          # Steam client, Proton, controller support
-    └── performance.nix    # CPU frequency, gamemode, microcode, kernel params
+├── system/                # Platform: graphics, Steam, CPU scaling, MangoHud
+│   ├── graphics.nix
+│   ├── steam.nix
+│   ├── performance.nix
+│   └── mangohud.nix
+└── games/                 # One file per title or launcher (imported automatically)
+    └── minecraft.nix      # Prism Launcher
 ```
 
 ## Troubleshooting

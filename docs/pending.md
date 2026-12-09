@@ -26,7 +26,7 @@ Check off items as they are migrated into a module or role.
 - [ ] `bitwarden-desktop` + `bitwarden-cli`
 - [ ] `vesktop` (Discord client)
 - [ ] `beeper`
-- [ ] `prismlauncher` (Minecraft launcher)
+- [x] `prismlauncher` (Minecraft launcher) — `modules/gaming/games/minecraft.nix`
 - [ ] `calibre` (eBook manager)
 - [ ] `bluemail`
 - [ ] `zed-editor`
@@ -90,7 +90,7 @@ Check off items as they are migrated into a module or role.
 - [ ] `hardware.bluetooth.enable = true` + `powerOnBoot`, `FastConnectable`, `Experimental`, `AutoEnable`
 - [ ] `services.blueman.enable = true`
 - [ ] `services.thermald.enable = true`
-- [ ] `services.auto-cpufreq.enable = true`
+- [x] `services.auto-cpufreq.enable = true` — via `modules/gaming` (`services.gaming.enableAutoCpufreq`)
 - [ ] `services.libinput.enable = true`
 - [ ] `services.ratbagd.enable = true` (mouse DPI config daemon)
 - [ ] `services.pipewire.alsa.support32Bit = true` *(only basic alsa set so far)*
