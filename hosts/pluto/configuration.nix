@@ -10,8 +10,15 @@
     ./hardware-configuration.nix
   ];
 
+  # pkgs.cf is not on nixos-26.05 yet; expose it from unstable until backport.
+  nixpkgs.overlays = [
+    (final: prev: {
+      cf = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.cf;
+    })
+  ];
+
   environment.systemPackages = with pkgs; [
-    cf # cloudflare-cli
+    cf # official Cloudflare CLI (not pkgs.cloudflare-cli / cfcli)
     nautilus
     tailscale
     asusctl

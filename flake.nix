@@ -4,6 +4,8 @@
   inputs = {
     # Track latest nixos-26.05; lock file pins the exact commit for reproducibility.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Rolling unstable for packages not yet on nixos-26.05 (e.g. official Cloudflare `cf` CLI).
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Colmena — main branch (needed for flake-native features including colmenaHive output).
     colmena.url = "github:zhaofengli/colmena";
