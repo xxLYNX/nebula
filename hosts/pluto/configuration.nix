@@ -46,6 +46,10 @@
 
   services.tailscale = {
     enable = true;
+    # Subnet routers (ts-services-gw, ts-admin-gw) advertise home-lab 192.168.50.x hosts.
+    # extraSetFlags is reapplied on boot; extraUpFlags only runs during auth-key bootstrap.
+    extraSetFlags = [ "--accept-routes" ];
+    useRoutingFeatures = "client";
   };
 
   services.asusd = {
